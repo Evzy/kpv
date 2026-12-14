@@ -44,9 +44,17 @@ const PlaybackCache = (() => {
       referer: (row.referer || "").trim(),
       at: Date.now(),
     };
-    const keys = Object.keys(map);
-    while (keys.length > MAX) {
-      const oldest = keys.sort((a, b) => (map[a].at || 0) - (map[b].at || 0))[0];
+    while (Object.keys(map).length > MAX) {
+      let oldest = "";
+      let oldestAt = Infinity;
+      Object.keys(map).forEach((k) => {
+        const at = (map[k] && map[k].at) || 0;
+        if (at < oldestAt) {
+          oldestAt = at;
+          oldest = k;
+        }
+      });
+      if (!oldest) break;
       delete map[oldest];
     }
     writeAll(map);
